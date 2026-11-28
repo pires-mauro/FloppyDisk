@@ -123,23 +123,23 @@ function evaluateClient(
     })
   }
 
-  const totalWeight = factors.reduce((total, factor) => total + factor.weight, 0)
+  // Saved weights and risk values have at most two decimal places.
+  const totalWeightHundredths = factors.reduce(
+    (total, factor) => total + Math.round(factor.weight * 100), 0,
+  )
   const missingCountries = factors.filter((factor) => factor.score === null)
   const manualReviewReason = missingCountries.length
     ? `Missing CPI: ${missingCountries.map((factor) => `${factor.label}: ${factor.value}`).join(', ')}.`
     : null
-  const score =
-    totalWeight === 0 || manualReviewReason
-      ? null
-      : factors.reduce(
-          (total, factor) => total + factor.weight * (factor.score ?? 0),
-          0,
-        ) / totalWeight
-
-  if (score !== null) {
+  let score: number | null = null
+  if (totalWeightHundredths > 0 && !manualReviewReason) {
+    let weightedTotal = 0
     for (const factor of factors) {
-      factor.contribution = (factor.weight * (factor.score ?? 0)) / totalWeight
+      const weightedValue = Math.round(factor.weight * 100) * Math.round((factor.score ?? 0) * 100)
+      weightedTotal += weightedValue
+      factor.contribution = weightedValue / totalWeightHundredths / 100
     }
+    score = Math.floor(weightedTotal / totalWeightHundredths) / 100
   }
   if (manualReviewReason) {
     for (const factor of factors) factor.contribution = null
@@ -157,7 +157,7 @@ function evaluateClient(
   return {
     manualReviewReason,
     score,
-    tier: client.pepConfirmed || client.sanctionsMatch ? 'High Risk' : manualReviewReason ? 'Medium Risk' : tier,
+    tier: manualReviewReason ? 'Medium Risk' : tier,
     weightVersion: configuration.version,
     factors,
   }
@@ -222,8 +222,6 @@ export function RiskPreview({
     }
   }, [client, configuration, countries])
 
-  const redFlag = client.pepConfirmed || client.sanctionsMatch
-
   return (
     <section className="risk-preview-card" aria-live="polite">
       <div className="risk-preview-heading">
@@ -235,14 +233,6 @@ export function RiskPreview({
           {loading ? 'Loading scoring rules…' : 'Updates as fields change'}
         </span>
       </div>
-      {redFlag && (
-        <div className="red-flag-banner" role="alert">
-          AUTOMATIC HIGH RISK OVERRIDE: {[
-            client.sanctionsMatch && 'Sanctions',
-            client.pepConfirmed && 'PEP',
-          ].filter(Boolean).join(' / ')} Hit Detected
-        </div>
-      )}
       {evaluation && (
         <>
           {evaluation.manualReviewReason && (
