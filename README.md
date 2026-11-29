@@ -459,7 +459,9 @@ final calculation, including any weights or risk values saved since preview.
 For a medium-risk client, submitting "Submit for Manual Review" saves the client
 with a pending manual-review decision. In Client viewing, "Complete review" loads
 the client profile, latest saved assessment, risk factors, and screening evidence
-through the authenticated `POST /api/v1/clients/{client_id}/details` endpoint.
+through `GET /api/v1/clients/{client_id}/details`. This endpoint and
+`GET /api/v1/clients/overview` use HTTP Basic authentication with the officer ID
+and password.
 The review screen sends the displayed assessment ID to
 `POST /api/v1/clients/{client_id}/decision` when the officer approves or declines.
 The API checks officer credentials and the pending assessment, and asks the

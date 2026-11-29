@@ -75,7 +75,7 @@ screening_bearer = HTTPBearer(
 )
 officer_basic = OfficerBasicAuth(
     scheme_name="OfficerBasic",
-    description="Officer ID and password for the screening role settings.",
+    description="Officer ID and password.",
     realm="FloppyDisk",
 )
 
@@ -323,16 +323,18 @@ def check_duplicate(
     return {"exists": client_exists(document_number, issuing_country)}
 
 
-@router.post(
+@router.get(
     "/v1/clients/overview", response_model=list[OfficerClientOverview], tags=["Clients"],
     summary="List client records with document numbers for a signed-in officer",
     responses={401: _INVALID_OFFICER},
 )
-def get_officer_client_overview(officer: OfficerLoginRequest):
+def get_officer_client_overview(officer: Annotated[OfficerLoginRequest, Security(officer_basic)], response: Response):
     try:
-        return list_clients(officer)
+        clients = list_clients(officer)
     except OfficerAuthenticationError as exc:
-        raise HTTPException(status_code=401, detail=str(exc)) from exc
+        raise officer_basic.make_not_authenticated_error() from exc
+    response.headers["Cache-Control"] = "no-store"
+    return clients
 
 
 @router.post(
@@ -398,7 +400,7 @@ def submit_manual_review(client_id: int, decision: ManualReviewDecision):
     )
 
 
-@router.post(
+@router.get(
     "/v1/clients/{client_id}/details", response_model=SavedClientReview, tags=["Clients"],
     summary="Get the client profile and saved assessment evidence",
     responses={
@@ -406,11 +408,15 @@ def submit_manual_review(client_id: int, decision: ManualReviewDecision):
         404: {"model": ErrorResponse, "description": "No saved assessment was found for this client."},
     },
 )
-def get_client_details(client_id: Annotated[int, Path(gt=0)], officer: OfficerLoginRequest, response: Response):
+def get_client_details(
+    client_id: Annotated[int, Path(gt=0)],
+    officer: Annotated[OfficerLoginRequest, Security(officer_basic)],
+    response: Response,
+):
     try:
         review = get_saved_client_review(client_id, officer)
     except OfficerAuthenticationError as exc:
-        raise HTTPException(status_code=401, detail=str(exc)) from exc
+        raise officer_basic.make_not_authenticated_error() from exc
     if review is None:
         raise HTTPException(status_code=404, detail="No saved assessment was found for this client")
     response.headers["Cache-Control"] = "no-store"
