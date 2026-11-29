@@ -1,41 +1,75 @@
-# Acceptance tests
+# FloppyDisk: Final Acceptance Tests
 
-Based on the [functional requirements and acceptance criteria](../../Week_6_Functional_Requirements_and_Acceptance_Criteria.pdf).
+Based on the [Week 6 functional requirements and acceptance criteria](../../Week_6_Functional_Requirements_and_Acceptance_Criteria.pdf) and the FloppyDisk Final Test Report.
 
-**Latest test results (18 November 2026):** 25 Python test methods run: 21 passed and 4 contain failures (8 failed assertions/subtests). Only the critical component has been tested so far; browser and database testing is still pending.
+**Latest test results (final execution):** All 70 automated Python test methods passed, with no failures, errors or skipped tests. Manual frontend testing and retesting were also satisfactory. Previously identified scoring, red-flag override, client search and risk-tier sorting defects were resolved. The final execution date was not specified in the report.
 
-**Statuses:** Passed = tested successfully; Failed = an issue was found; Partial = some checks passed but others remain; Not tested = testing still needed.
+**Statuses:** Passed = tested functionality met the expected behaviour; Passed (adjusted) = tested functionality met an accepted or clarified requirement; Failed = an unresolved failure was identified; Partial = only part of the requirement has been verified; Not tested = testing has not been performed. A Passed status reflects the documented testing scope, not necessarily separate evidence for every individual acceptance criterion.
+
+## Functional requirements and acceptance-test results
 
 | Requirement | What needs to pass | Testing method | Status | Result / notes |
 | --- | --- | --- | --- | --- |
-| FR-01 — Mandatory fields | Required fields are marked and highlighted when empty. Submission is blocked, with the specified red-flag exception. | Manual browser test | Not tested | Clarify which buttons the red-flag exception applies to. |
-| FR-02 — Dropdowns | Only the predefined country, income, profession and marital-status values can be selected. | Manual browser test + API test | Not tested | Check each list and try invalid values. |
-| FR-03 — Field validation | Officer IDs contain exactly 10 digits; invalid emails are rejected; name/ID limits are 100 characters and comments 500; phone format is correct. | Python API tests + manual browser test | Not tested | Check valid, invalid and boundary inputs, including the displayed errors. |
-| FR-04 — Date of birth | Future dates and clients under 18 are rejected; clients aged 18 or older are accepted. The calendar uses DD-MM-YYYY. | Python API tests + manual browser test | Not tested | Include exactly 18 and one day too young. |
-| FR-05 — Saving clients | Complete client and assessment data is saved only after the final decision. | Database test + manual browser test | Not tested | Compare submitted values with saved records. |
-| FR-06 — Client overview | Saved records display correctly and can be filtered or sorted by client ID and risk tier. | Database test + manual browser test | Not tested | Check required columns, search and sorting. |
-| FR-07 — Risk calculation | Floor the weighted average to two decimals, with correct Low, Medium and High tiers. | Python calculation + critical API tests | Failed | Agreed range: 0-5. Flooring checks fail: 2.4999 returns 2.50 instead of 2.49; 3.7499 returns 3.75 instead of 3.74. Tier checks pass. |
-| FR-08 — Live preview | Changing a scoring field updates the preview within 500 ms without reloading. Unselected fields have zero weight. | Manual browser test | Not tested | Backend zero-weight arithmetic passed; live preview still needs testing. |
-| FR-09 — Red-flag override | PEP or sanctions forces High Risk even with lowest-risk inputs, and a banner explains the reason. | Critical API tests + manual browser test | Partial | All 3 API override checks now pass. Banner not tested. |
-| FR-10 — Decision buttons | Only Approve is enabled for Low Risk, Manual Review for Medium Risk, and Decline for High Risk/red flags. | Manual browser test + main API test | Not tested | Verify both button states and submitted decisions. |
-| FR-11 — Duplicate clients | An existing ID number and issuing-country combination blocks saving and displays an alert. | Database test + manual browser test | Not tested | Also check that a different issuing country is not treated as the same combination. |
-| FR-12 — Display results | Every factor displays its value, weight and score. The reference result is correct and repeatable. | Python tests + manual browser test | Partial | Calculation, contributions and repeatability passed. Screen display not tested. |
-| FR-13 — Change weights | Changes apply only after Save; leaving without saving keeps old values. A suitable weight change alters the score. | API + database + manual browser test | Not tested | Use a profile with different factor scores when checking the effect. |
-| FR-14 — Change risk values | Changes apply only after Save; leaving without saving keeps old values. Changing a selected risk value alters the score. | API + database + manual browser test | Not tested | Compare results before and after saving. |
-| FR-15 — Audit logs | Changes record the employee, time and configuration version. Final onboarding records reference their version, and new calculations use the latest saved version. | API + database test | Not tested | Check saved history and links to onboarding records. |
+| FR-01 — Mandatory Field Flagging & Submission Blocking | Mandatory fields are visually identified and empty fields prevent submission, subject to the specified red-flag exception. | Python API tests + manual browser test | Passed | Required-field validation and submission blocking passed. Frontend behaviour was manually reviewed; the report does not separately detail every button-state exception. |
+| FR-02 — Standardized Dropdowns & Controlled Lists | Only predefined country, income, profession and marital-status values can be selected. | Python API tests + manual browser test | Passed | Controlled dropdowns and selected invalid input values were verified successfully. |
+| FR-03 — Data Validation & Field Formatting Rules | Officer IDs contain exactly 10 digits; invalid emails are rejected; name and ID fields have a 100-character limit and comments a 500-character limit; phone formatting is validated. | Python API tests + manual browser test | Passed (adjusted) | Input validation and field limits passed. The Officer ID field prevents entry beyond 10 digits rather than displaying an error for an 11-digit entry. This behaviour was reviewed and accepted. |
+| FR-04 — Date of Birth Calendar Picker & Age Validation | Future dates and clients under 18 are rejected; eligible dates are accepted, including the exact 18-year boundary. The specified date format is DD-MM-YYYY. | Python API tests + manual browser test | Passed | Date formats and age boundaries passed. The calendar now starts at the date 18 years before the current date, reducing unnecessary navigation. This improvement was manually verified and accepted. |
+| FR-05 — SQL Database | Complete client and assessment data is persisted only after the final decision is submitted. | PostgreSQL integration tests + manual browser test | Passed | Database persistence, related records and retrieval passed. The final-decision saving behaviour was manually verified. Transaction rollback was also tested. |
+| FR-06 — Client Overview & Audit Governance UI | Saved records display correctly and can be searched, filtered and sorted by client ID and risk tier. | Backend and PostgreSQL integration tests + manual browser test | Passed | Overview data retrieval passed. Risk-tier sorting was corrected to follow Low, Medium, High order rather than alphabetical order. A dedicated client-ID search field was added to prevent unrelated matches. Both fixes passed manual retesting. |
+| FR-07 — Weighted Risk Scoring Engine | Calculate the weighted average, floor the final score to two decimals and assign the correct risk tier using the clarified 0–5 input range. | Python calculation tests + critical API tests | Passed (adjusted) | All calculation and boundary tests passed. The agreed flooring rule replaced rounding: 2.4999 becomes 2.49 (Low Risk), and 3.7499 becomes 3.74 (Medium Risk). Exact thresholds retain their correct tiers: 2.50 starts Medium Risk and 3.75 starts High Risk. |
+| FR-08 — Real-Time Calculation (Field Change) | Changing a scoring field updates the provisional score and tier within 500 ms without reloading. Unselected fields have zero weight. | Python calculation and API tests + manual browser test | Passed | Zero-weight arithmetic and evaluation without saving passed. Real-time frontend updates and the 500 ms criterion were manually verified. This was not a formal performance benchmark. |
+| FR-09 — Red-Flag Automatic Override | PEP or sanctions flags force High Risk regardless of the calculated score, and the override banner explains the trigger. | Critical API tests + manual browser test | Passed | PEP, sanctions and combined override checks passed. The frontend displays the override reason and forces the High Risk tier while retaining the numerical score. Previously failing override tests passed regression testing. |
+| FR-10 — Risk Tier Action Buttons | Only Approve is enabled for Low Risk, Manual Review for Medium Risk and Decline for High Risk or red flags. | Backend API tests + manual browser test | Passed | Correct button states, server-side decision enforcement and manual-review completion were verified. |
+| FR-11 — Existing Client ID Check | Duplicate combinations of ID number and issuing country are blocked, with an alert to the user. | Backend and PostgreSQL integration tests + manual browser test | Passed | Duplicate prevention and the frontend duplicate check passed. |
+| FR-12 — Display Results | Each scoring factor displays its value, weight and score. Reference calculations are correct and repeatable. | Python calculation tests + database tests + manual browser test | Passed | Factor contributions, calculation repeatability and saved scoring evidence passed. Frontend result presentation was manually verified. |
+| FR-13 — Changeable Weight Values | Saved weight changes affect subsequent scoring; leaving without saving preserves the previous configuration. | Backend API tests + PostgreSQL integration tests + manual browser review | Passed (adjusted) | Saved configuration changes and versioning passed. The original 1–5 integer dropdown was replaced by a numerical input accepting 0–5 with up to two decimal places. The implemented behaviour was reviewed and accepted. The final report does not separately record the unsaved-weight exit scenario. |
+| FR-14 — Changeable Risk Values | Saved risk-value changes affect subsequent scoring; leaving without saving preserves previous values. | Backend API tests + PostgreSQL integration tests + manual browser test | Passed | Configuration changes passed, and discarding unsaved risk-value changes was manually verified. The frontend presentation also documents risk-value validation from 0 to 5 with up to two decimal places. |
+| FR-15 — Keeping Logs | Configuration changes record the employee, time and version. Finalised assessments reference their configuration version, and new calculations use the latest saved configuration. | Backend API tests + PostgreSQL integration tests | Passed | Configuration history, employee identification, timestamps, access permissions and preservation of historical assessments passed. Logs are maintained in a database table. |
 
-## FR-09 retest
+## Final automated test results
 
-The updated critical API now returns **High Risk** when PEP, sanctions, or both are enabled. All three previously failing tests pass. These tests remain as regression checks. Browser behavior and the banner still need separate verification.
+| Test group | Passed | Failed |
+| --- | ---: | ---: |
+| Critical-component tests | 25 | 0 |
+| Existing backend tests | 18 | 0 |
+| New backend validation and service tests | 11 | 0 |
+| New PostgreSQL integration tests | 16 | 0 |
+| **Total** | **70** | **0** |
+
+No errors or skipped tests were reported. Manual frontend tests are not included in the automated test count.
+
+## Regression testing and resolved defects
+
+| Requirement | Previously identified issue | Final result |
+| --- | --- | --- |
+| FR-07 — Weighted Risk Scoring Engine | Scores were rounded instead of floored to two decimal places. | Resolved; all related automated regression tests passed. |
+| FR-09 — Red-Flag Automatic Override | PEP and sanctions overrides previously failed. | Resolved; automated override checks and manual frontend verification passed. |
+| FR-06 — Client Overview & Audit Governance UI | Risk tiers were sorted alphabetically rather than by risk level. | Resolved; manual retesting confirmed correct risk-tier ordering. |
+| FR-06 — Client Overview & Audit Governance UI | Client-ID searches also matched submission dates and returned unrelated records. | Resolved; a dedicated ID-only search field was added and manually verified. |
+
+No new functional failures were detected in the final automated tests or the reviewed frontend functionality.
+
+## Flooring rule (FR-07)
+
+The agreed rule is to floor the final weighted score to two decimal places rather than round to the nearest value. The previously failing checks now pass.
+
+| Calculated score | Expected returned score | Expected tier | Final status |
+| --- | ---: | --- | --- |
+| 2.4999 | 2.49 | Low Risk | Passed |
+| 2.50 | 2.50 | Medium Risk | Passed |
+| 3.7499 | 3.74 | Medium Risk | Passed |
+| 3.75 | 3.75 | High Risk | Passed |
+
+Additional regression checks verify that the five-factor calculation of 55/15 returns 3.66 and that 0.9999 returns 0.99.
 
 ## Python tests
 
 - [Calculation tests](../../apps/critical/tests/test_scoring.py)
 - [Boundary and API tests](../../apps/critical/tests/test_critical_api.py)
 
-Additional boundary checks passed for invalid scores, negative/zero weights, empty or mismatched factors, missing inputs and non-finite numbers.
+Additional checks cover invalid scores, negative and zero weights, empty or mismatched factors, missing inputs, non-finite numbers, backend validation, service responses and database operations.
 
-To run from `apps/critical`:
+To run the critical-component suite from `apps/critical`:
 
 ```powershell
 python -m venv .venv
@@ -43,10 +77,6 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The suite currently reports 25 test methods: 21 pass and 4 contain failures. Unittest reports 8 failures because it counts failed subtests individually. No database or running Docker containers are needed.
+The critical-component suite now reports 25 passed test methods. It does not require a database or a running Docker container.
 
-
-## Flooring rule (FR-07)
-
-The agreed rule is to floor the final weighted score to two decimals, not round to nearest. Tests assert 2.4999 becomes 2.49 / Low Risk, 3.7499 becomes 3.74 / Medium Risk, and exact thresholds 2.50 and 3.75 retain their tiers. The five-factor example now expects 3.66 from 55/15, and 0.9999 must return 0.99. The application still uses round(score, 2), so the flooring checks intentionally fail until developers implement the rule. Application code is unchanged.
-
+The complete final execution also included 29 backend tests and 16 PostgreSQL integration tests. Database tests used PostgreSQL 17 in an isolated Docker container, the six project SQL migrations and a fresh schema per database test. The existing project database was not used. Backend and database test paths and execution commands were not supplied in the final report.
