@@ -74,6 +74,7 @@ class DatabaseTests(unittest.TestCase):
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
         self.credentials = {"officerId": "9999999991", "officerPassword": "qa-password"}
+        self.officer_auth = (self.credentials["officerId"], self.credentials["officerPassword"])
 
     def drop_schema(self):
         with psycopg.connect(self.dsn) as conn:
@@ -137,10 +138,10 @@ class DatabaseTests(unittest.TestCase):
     # FR-06 / FR-12: API overview and details return the persisted client evidence.
     def test_read_saved_client(self):
         client_id = self.save()
-        overview = self.client.post("/api/v1/clients/overview", json=self.credentials)
+        overview = self.client.get("/api/v1/clients/overview", auth=self.officer_auth)
         self.assertEqual(overview.status_code, 200)
         self.assertEqual(overview.json()[0]["document_number"], "DOC0001")
-        details = self.client.post(f"/api/v1/clients/{client_id}/details", json=self.credentials)
+        details = self.client.get(f"/api/v1/clients/{client_id}/details", auth=self.officer_auth)
         self.assertEqual(details.status_code, 200)
         self.assertEqual(details.json()["profile"]["documentNumber"], "DOC0001")
         self.assertEqual(details.json()["score"], 1.25)
@@ -241,9 +242,9 @@ class DatabaseTests(unittest.TestCase):
     # FR-15: Later configuration changes must not rewrite a saved assessment's evidence.
     def test_saved_version_preserved(self):
         client_id = self.save()
-        before = self.client.post(f"/api/v1/clients/{client_id}/details", json=self.credentials).json()
+        before = self.client.get(f"/api/v1/clients/{client_id}/details", auth=self.officer_auth).json()
         self.assertEqual(self.update(risk_values={"income_weight": {"10k-50k": 5}}).status_code, 201)
-        after = self.client.post(f"/api/v1/clients/{client_id}/details", json=self.credentials).json()
+        after = self.client.get(f"/api/v1/clients/{client_id}/details", auth=self.officer_auth).json()
         self.assertEqual(after, before)
 
     # FR-14 / FR-15: An invalid choice rolls back the entire attempted configuration version.

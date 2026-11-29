@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { officerAuthorization } from '../officerAuth'
 import { ManualReviewDecision } from './ManualReviewDecision'
 import type { OfficerSession } from './OfficerLogin'
 
@@ -111,12 +112,8 @@ export function ClientViewing({ session }: { session: OfficerSession }) {
       try {
         const response = await fetch(`${getApiUrl()}/v1/clients/overview`, {
           signal: controller.signal,
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            officerId: session.officerId,
-            officerPassword: session.password,
-          }),
+          method: 'GET',
+          headers: { Authorization: officerAuthorization(session.officerId, session.password) },
         })
         if (response.status === 401) {
           throw new Error('Sign in again to view client records.')

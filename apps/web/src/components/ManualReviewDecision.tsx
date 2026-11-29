@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { formatScore, isRecord, isRiskFactor, isScreening, isStringList } from '../form/reviewEvidence'
 import type { RiskFactorResult, Screening } from '../form/reviewEvidence'
+import { officerAuthorization } from '../officerAuth'
 import type { OfficerSession } from './OfficerLogin'
 import { RiskFactorTable, ScreeningCandidatesTable } from './ReviewEvidence'
 
@@ -123,9 +124,8 @@ export function ManualReviewDecision({ clientId, clientName, session, onSaved, o
       setDecision('')
       try {
         const response = await fetch(`${clientUrl}/details`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ officerId: session.officerId, officerPassword: session.password }),
+          method: 'GET',
+          headers: { Authorization: officerAuthorization(session.officerId, session.password) },
           signal: controller.signal,
         })
         const result = await readReviewResponse(response, 'Could not load the saved review')

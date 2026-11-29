@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { officerAuthorization } from '../officerAuth'
 import type { OfficerSession } from './OfficerLogin'
 
 type RoleFlag = {
@@ -49,8 +50,7 @@ async function requestRoleFlags(
   { updates, signal }: { updates?: Record<string, boolean>; signal?: AbortSignal },
 ): Promise<RoleFlag[]> {
   const apiUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
-  const credentials = new TextEncoder().encode(`${officerId}:${officerPassword}`)
-  const headers = new Headers({ Authorization: `Basic ${btoa(String.fromCharCode(...credentials))}` })
+  const headers = new Headers({ Authorization: officerAuthorization(officerId, officerPassword) })
   if (updates) headers.set('Content-Type', 'application/json')
   const response = await fetch(`${apiUrl}/v1/screening/roles`, {
     method: updates ? 'PUT' : 'GET',
