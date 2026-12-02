@@ -80,7 +80,7 @@ Frontend testing identified two issues with FR-06 — Client Overview & Audit Go
 | Defect | Description | Status |
 |---|---|---|
 | Risk-tier sorting | Records were sorted alphabetically instead of by risk level: Low, Medium, High. | Resolved and confirmed through manual testing. |
-| Client-ID search | Searching for a client ID also returned unrelated records because the search matched submission dates. | Resolved by adding an additional ID only field (confirmed through manual testing). |
+| Client-ID search | A separate client-ID-only search field was added and resolves the specific client-ID search issue. However, the general search still matches text across unrelated fields. For example, searching for "Bob" can also return a row where "Bob Jones" is the onboarding officer, even when the intended search is for a client name. | Partially resolved. |
 
 Minor differences concerned the Officer ID length restriction (**FR-03**) and the input control for changing weights (**FR-13**). These were reviewed, and the implemented behaviour has been accepted.
 
@@ -91,7 +91,8 @@ Manual frontend testing confirmed that the reviewed functionality met the accept
 
 ## 9. Risks and Limitations
 
-The tests do not guarantee that the system is flawless. The most important functions however are guaranteed to work (database, backend, critical component, UI).
+The tests do not guarantee that the system is flawless. The most important functions have been tested and the results provide evidence that they work as expected (database, backend, critical component and reviewed UI functionality).
+
 **Performance, security and accessibility remain unassessed.**
 
 ## 10. Exit Criteria
@@ -106,8 +107,6 @@ The tests do not guarantee that the system is flawless. The most important funct
 
 ## 11. QA Conclusion
 
-The tested version demonstrates correct behavior across the critical calculation component, backend validation and the database scenarios covered. All 70 automated tests passed, and the previously identified defects are resolved in the tested cases.
+The tested version demonstrates correct behavior across the critical calculation component, backend validation and the database scenarios covered. All 70 automated tests passed. The previously identified defects were retested, with the client-ID search issue only partially resolved.
 
-**Both QAs recommend accepting the tested functionality for project completion. Both front-end testing, as well as backend/database testing were satisfactory. Keep in mind that performance, security and accessibility have not been in the scope of testing.** 
-
-
+**Both QAs recommend accepting the tested functionality for project completion. Both front-end testing, as well as backend/database testing were satisfactory. Keep in mind that performance, security and accessibility have not been in the scope of testing.**
