@@ -61,7 +61,7 @@ The following table summarises the testing coverage against the functional requi
 | Requirements | Evidence and coverage |
 |---|---|
 | **FR-01–FR-04:** Mandatory Field Flagging & Submission Blocking, Standardized Dropdowns & Controlled Lists, Data Validation & Field Formatting Rules, Date of Birth Calendar Picker & Age Validation | Required-field checks, selected invalid dropdown values, contact and ID formats, text-length restrictions, date formats and age boundaries passed. Visual validation and interface behaviour have also passed. |
-| **FR-05–FR-06:** SQL Database, Client Overview & Audit Governance UI | Database persistence, retrieval of client details and related records, and overview data retrieval passed. UI filtering and sorting were manually verified. |
+| **FR-05–FR-06:** SQL Database, Client Overview & Audit Governance UI | Database persistence, retrieval of client details and related records, and overview data retrieval passed. UI filtering, sorting and the new search-category dropdown (individual categories or all categories simultaneously) were manually verified. |
 | **FR-07:** Weighted Risk Scoring Engine | Weighted-average calculations, decimal flooring, minimum and maximum scores, and risk-tier classification boundaries passed. |
 | **FR-08:** Real-Time Calculation (Field Change) | Calculations with unselected fields treated as zero weight and risk evaluation without saving a client passed. Real-time UI updates and the 500 ms response-time criterion were also manually verified. |
 | **FR-09–FR-10:** Red-Flag Automatic Override, Risk Tier Action Buttons | PEP and sanctions overrides, risk-tier-based decision enforcement and manual-review completion passed. Override banners and action-button states were manually reviewed and have passed. |
@@ -80,7 +80,7 @@ Frontend testing identified two issues with FR-06 — Client Overview & Audit Go
 | Defect | Description | Status |
 |---|---|---|
 | Risk-tier sorting | Records were sorted alphabetically instead of by risk level: Low, Medium, High. | Resolved and confirmed through manual testing. |
-| Client-ID search | A separate client-ID-only search field was added and resolves the specific client-ID search issue. However, the general search still matches text across unrelated fields. For example, searching for "Bob" can also return a row where "Bob Jones" is the onboarding officer, even when the intended search is for a client name. | Partially resolved. |
+| Search category selection | Users could not independently control which categories were included in the search. | Resolved by adding a dropdown menu that allows users to select individual search categories or search all categories simultaneously. Manually verified. |
 
 Minor differences concerned the Officer ID length restriction (**FR-03**) and the input control for changing weights (**FR-13**). These were reviewed, and the implemented behaviour has been accepted.
 
@@ -107,6 +107,6 @@ The tests do not guarantee that the system is flawless. The most important funct
 
 ## 11. QA Conclusion
 
-The tested version demonstrates correct behavior across the critical calculation component, backend validation and the database scenarios covered. All 70 automated tests passed. The previously identified defects were retested, with the client-ID search issue only partially resolved.
+The tested version demonstrates correct behavior across the critical calculation component, backend validation and the database scenarios covered. All 70 automated tests passed, and the previously identified defects are resolved in the tested cases.
 
-**Both QAs recommend accepting the tested functionality for project completion. Both front-end testing, as well as backend/database testing were satisfactory. Keep in mind that performance, security and accessibility have not been in the scope of testing.**
+**Both QAs recommend accepting the tested functionality for project completion. Both front-end testing, as well as backend/database testing were satisfactory. Keep in mind that performance, security and accessibility have not been in the scope of testing.** 
