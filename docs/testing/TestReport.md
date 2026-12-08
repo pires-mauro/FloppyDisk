@@ -91,7 +91,8 @@ Manual frontend testing confirmed that the reviewed functionality met the accept
 
 ## 9. Risks and Limitations
 
-The tests do not guarantee that the system is flawless. The most important functions however are guaranteed to work (database, backend, critical component, UI).
+The tests do not guarantee that the system is flawless. The most important functions have been tested and the results provide evidence that they work as expected (database, backend, critical component and reviewed UI functionality).
+
 **Performance, security and accessibility remain unassessed.**
 
 ## 10. Exit Criteria
