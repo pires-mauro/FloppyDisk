@@ -18,6 +18,9 @@ const clientColumns = [
 
 type ClientRecord = Partial<Record<(typeof clientColumns)[number][0], string>>
 
+const searchableClientColumns = clientColumns.filter(([key]) => key !== 'risk_tier')
+type ClientSearchCategory = 'all' | (typeof searchableClientColumns)[number][0]
+
 const riskTierOrder = new Map([
   ['Low Risk', 0],
   ['Medium Risk', 1],
@@ -92,7 +95,7 @@ export function ClientViewing({ session }: { session: OfficerSession }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [clientIdFilter, setClientIdFilter] = useState('')
+  const [searchCategory, setSearchCategory] = useState<ClientSearchCategory>('all')
   const [tierFilter, setTierFilter] = useState('')
   const [sortField, setSortField] = useState<'internal_client_id' | 'risk_tier'>(
     'internal_client_id',
@@ -143,15 +146,18 @@ export function ClientViewing({ session }: { session: OfficerSession }) {
 
   const visibleClients = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
-    const clientId = clientIdFilter.trim()
+    const searchColumns = searchCategory === 'all'
+      ? searchableClientColumns
+      : searchableClientColumns.filter(([key]) => key === searchCategory)
     const direction = sortOrder === 'ascending' ? 1 : -1
     return clients
-      .filter((client) => !clientId || client.internal_client_id === clientId)
       .filter((client) =>
         !query ||
-        Object.values(client).some((value) =>
-          value?.toLocaleLowerCase().includes(query),
-        ),
+        searchColumns.some(([key]) => {
+          const value = client[key] ?? ''
+          return value.toLocaleLowerCase().includes(query) ||
+            (key === 'final_decision' && getStatusLabel(value).toLocaleLowerCase().includes(query))
+        }),
       )
       .filter((client) => !tierFilter || client.risk_tier === tierFilter)
       .sort((left, right) => {
@@ -168,7 +174,7 @@ export function ClientViewing({ session }: { session: OfficerSession }) {
           { numeric: true, sensitivity: 'base' },
         )
       })
-  }, [clients, search, clientIdFilter, tierFilter, sortField, sortOrder])
+  }, [clients, search, searchCategory, tierFilter, sortField, sortOrder])
 
   return (
     <section className="data-view" aria-labelledby="client-view-title">
@@ -214,14 +220,16 @@ export function ClientViewing({ session }: { session: OfficerSession }) {
             />
           </label>
           <label className="client-filter">
-            Internal client ID
-            <input
-              type="search"
-              inputMode="numeric"
-              placeholder="Exact ID"
-              value={clientIdFilter}
-              onChange={(event) => setClientIdFilter(event.target.value)}
-            />
+            Search category
+            <select
+              value={searchCategory}
+              onChange={(event) => setSearchCategory(event.target.value as ClientSearchCategory)}
+            >
+              <option value="all">All categories</option>
+              {searchableClientColumns.map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
           </label>
           <label className="client-filter">
             Risk tier
