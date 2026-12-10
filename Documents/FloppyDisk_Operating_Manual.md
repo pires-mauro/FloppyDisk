@@ -3,7 +3,6 @@
 
 ## 1. Requirements
 
-- Project code from main; open a terminal in the `FloppyDisk` project folder. Git is needed if retrieving the code through Git.
 - Docker with Compose v2 (Docker Desktop on Windows).
 - Python 3 installed on the host: `py` on Windows, `python3` on macOS/Linux.
 - Web browser; Linux also requires `xdg-open` for the startup script.
